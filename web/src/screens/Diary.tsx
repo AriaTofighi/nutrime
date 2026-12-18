@@ -1,7 +1,7 @@
-import { Apple, Bookmark, CalendarArrowDown, ChartColumn, ChevronLeft, ChevronRight, CircleCheck, Copy, CopyPlus, EllipsisVertical, GripVertical, HeartPulse, NotebookPen, Pencil, Plus, Scale, Trash2, Utensils } from "lucide-react";
+import { Apple, Bookmark, CalendarArrowDown, CalendarDays, ChartColumn, ChevronLeft, ChevronRight, CircleCheck, Copy, CopyPlus, EllipsisVertical, GripVertical, NotebookPen, Pencil, Plus, Scale, Trash2, Utensils } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { AmountForm, FoodSearch, type PickedAmount } from "../components/FoodPicker";
-import { WeightDialog, deleteWeight, restoreWeight } from "../components/WeightDialog";
+import { WeightDialog, restoreWeight } from "../components/WeightDialog";
 import { Calendar, Card, Empty, MacroTiles, Modal, NutrientGrid, Ring, ScoreBar } from "../components/ui";
 import { copyDay, copyEntry, entryNutrients, getFood, logFood, reorderEntries, updateEntry, type Food } from "../lib/foods";
 import { N, NUTRIENTS, fmtNum, parseNutrients, sum } from "../lib/nutrients";
@@ -22,6 +22,7 @@ import { Input } from "@/components/shadcn/input";
 type Dialog =
   | { kind: "add"; food?: Food; amount?: PickedAmount }
   | { kind: "edit"; entry: DiaryEntry; food: Food }
+  | { kind: "calendar" }
   | { kind: "weight"; existing?: WeightRecord }
   | { kind: "nutrition"; entry: DiaryEntry }
   | { kind: "copy"; entry: DiaryEntry }
@@ -164,53 +165,54 @@ export default function Diary() {
     window.setTimeout(() => { setToast(undefined); setUndo(undefined); }, undoFn ? 5000 : 2400);
   }
 
-  const dateLabel = parseIso(date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  const dateLabel = parseIso(date).toLocaleDateString(undefined, {
+    weekday: date === today ? undefined : "short",
+    month: "short", day: "numeric",
+    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+  });
 
   return (
-    <div className="page">
-      <header className="page-head diary-head">
-        <div className="date-nav">
-          <Button variant="ghost" size="icon" onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
-            <ChevronLeft size={20} />
-          </Button>
-          <label className="date-pick">
-            <span className="page-title">{friendlyDate(date)}{day?.complete && <CircleCheck size={18} className="day-done" aria-label="Day complete" />}</span>
-            <span className="page-sub">{dateLabel}</span>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Pick date" />
-          </label>
-          <Button variant="ghost" size="icon" onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
-            <ChevronRight size={20} />
-          </Button>
-          {date !== isoDate() && (
-            <Button variant="ghost" size="sm" onClick={() => setDate(isoDate())}>
-              Today
-            </Button>
-          )}
-        </div>
-        <div className="head-actions">
-          <Button variant={day?.complete ? "secondary" : "ghost"} onClick={() => setComplete(date, !day?.complete)} aria-pressed={!!day?.complete} aria-label="Mark day complete" title="Mark a day complete when you have logged everything, even if you ate less than usual.">
-            <CircleCheck />
-            <span className="btn-label">{day?.complete ? "Complete" : "Mark complete"}</span>
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => { setNoteText(day?.note ?? ""); setDialog({ kind: "note" }); }} aria-label={day?.note ? "Edit note" : "Add note"} title={day?.note ? "Edit note" : "Add note"}>
-            <NotebookPen />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: "meals" })} aria-label="Add saved meal" title="Add saved meal">
-            <Bookmark />
-          </Button>
-          <Button variant="outline" onClick={() => setDialog({ kind: "weight", existing: weight })}>
-            <Scale />
-            Weight
-          </Button>
-          <Button className="add-food max-[860px]:hidden" onClick={() => setDialog({ kind: "add" })}>
-            <Plus />
-            Add food
-          </Button>
-        </div>
-      </header>
-
+    <div className="page diary-page">
       <div className="diary-layout">
         <div className="diary-main">
+          <header className="page-head diary-head">
+            <div className="date-nav">
+              <h1>
+                <button className="date-pick" onClick={() => setDialog({ kind: "calendar" })} title="Choose a date" aria-haspopup="dialog">
+                  {date === today && <span>Today</span>}
+                  <time dateTime={date}>{dateLabel}</time>
+                  <CalendarDays size={17} aria-hidden />
+                </button>
+              </h1>
+              <Button variant="ghost" size="icon" onClick={() => setDate(addDays(date, -1))} aria-label="Previous day">
+                <ChevronLeft />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setDate(addDays(date, 1))} aria-label="Next day">
+                <ChevronRight />
+              </Button>
+              {date !== today && (
+                <Button variant="ghost" size="sm" onClick={() => setDate(isoDate())}>
+                  Today
+                </Button>
+              )}
+            </div>
+            <div className="head-actions">
+              <Button variant={day?.complete ? "secondary" : "ghost"} onClick={() => setComplete(date, !day?.complete)} aria-pressed={!!day?.complete} aria-label="Mark day complete" title="Mark a day complete when you have logged everything, even if you ate less than usual.">
+                <CircleCheck />
+                <span className="btn-label">{day?.complete ? "Complete" : "Mark complete"}</span>
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => { setNoteText(day?.note ?? ""); setDialog({ kind: "note" }); }} aria-label={day?.note ? "Edit note" : "Add note"} title={day?.note ? "Edit note" : "Add note"}>
+                <NotebookPen />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setDialog({ kind: "meals" })} aria-label="Add saved meal" title="Add saved meal">
+                <Bookmark />
+              </Button>
+              <Button className="add-food max-[860px]:hidden" onClick={() => setDialog({ kind: "add" })}>
+                <Plus />
+                Add food
+              </Button>
+            </div>
+          </header>
           {showCheckIn && est && (
             <CheckIn profile={profile} burn={tdee(profile)} learned={est.burnKcal} sd={est.burnSd} onDone={flash} />
           )}
@@ -230,7 +232,7 @@ export default function Diary() {
           <Card className="today-card">
             <div className="daily-summary">
               <div className="energy-summary">
-                <Ring size={124} stroke={9} total={Math.max(kcalTarget, 1)} segments={segments}>
+                <Ring size={160} stroke={10} total={Math.max(kcalTarget, 1)} segments={segments}>
                   <b className="num">{fmtKcal(showEaten ? eaten : Math.abs(remaining))}</b>
                   <span className="sr-only">{showEaten ? "kilocalories eaten" : over ? "kilocalories" : "kilocalories left"}</span>
                   <em className={over && !showEaten ? "ring-target warn-text" : "ring-target"}>
@@ -240,6 +242,21 @@ export default function Diary() {
                 <div className="energy-total num">
                   <strong>{fmtKcal(showEaten ? Math.abs(remaining) : eaten)}</strong>{" "}
                   {showEaten ? (over ? "kcal over" : "kcal left") : "kcal eaten"}
+                  <Button
+                    className="diary-weight"
+                    variant="ghost"
+                    onClick={() => setDialog({ kind: "weight", existing: weight })}
+                    title={weight ? "Edit weight" : "Log weight"}
+                  >
+                    <Scale />
+                    {weight ? (
+                      <span>
+                        <span className="sr-only">Edit weight, </span>
+                        {fmtWeight(profile.imperial ? weight.weightKg * LB_PER_KG : weight.weightKg)} {unit}
+                        {weight.bodyFatPct != null && <> · {weight.bodyFatPct.toFixed(1)}% body fat</>}
+                      </span>
+                    ) : "Log weight"}
+                  </Button>
                 </div>
               </div>
               <div className="today-macros">
@@ -266,41 +283,6 @@ export default function Diary() {
               <span className="num">kcal</span>
               <span />
             </div>
-            {weight && (
-              <div className="log-row log-row-bio" onClick={() => setDialog({ kind: "weight", existing: weight })} role="button" tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
-                    event.preventDefault();
-                    setDialog({ kind: "weight", existing: weight });
-                  }
-                }}>
-                <span className="log-name">
-                  <HeartPulse size={17} className="log-icon bio" aria-hidden />
-                  <span>
-                    Weight
-                    {weight.bodyFatPct != null && <small>{weight.bodyFatPct.toFixed(1)}% body fat</small>}
-                  </span>
-                </span>
-                <span className="hide-sm" />
-                <span className="hide-sm" />
-                <span className="hide-sm" />
-                <span className="hide-sm" />
-                <span className="num log-kcal">
-                  {fmtWeight(profile.imperial ? weight.weightKg * LB_PER_KG : weight.weightKg)} <span className="dim">{unit}</span>
-                </span>
-                <Button
-                  variant="ghost" size="icon-sm" className="row-action"
-                  aria-label="Delete weight"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const rec = deleteWeight(weight.id);
-                    if (rec) flash("Removed weight", () => restoreWeight(rec));
-                  }}
-                >
-                  <Trash2 size={15} />
-                </Button>
-              </div>
-            )}
             {entries.map((e) => {
               const n = perEntry.get(e.id) ?? {};
               return (
@@ -385,7 +367,7 @@ export default function Diary() {
                         <button role="menuitem" onClick={() => { setMenu(undefined); copyEntry(e, date); flash(`Duplicated ${e.foodName}`); }}>
                           <CopyPlus size={15} /> Duplicate
                         </button>
-                        {date !== isoDate() && (
+                        {date !== today && (
                           <button role="menuitem" onClick={() => { setMenu(undefined); copyEntry(e, isoDate()); flash("Copied to today"); }}>
                             <CalendarArrowDown size={15} /> Copy to today
                           </button>
@@ -461,8 +443,11 @@ export default function Diary() {
         </div>
 
         <aside className="diary-rail">
-          <Card className="max-[640px]:hidden">
-            <Calendar value={date} onChange={setDate} marked={loggedDays} />
+          <Card className="diary-calendar">
+            <Calendar value={date} onChange={(next) => {
+              setDate(next);
+              window.scrollTo(0, 0);
+            }} marked={loggedDays} />
           </Card>
           <Card title="Calorie sources">
             <div className="sources">
@@ -502,6 +487,15 @@ export default function Diary() {
         <Plus size={22} />
         <span>Add food</span>
       </button>
+
+      {dialog?.kind === "calendar" && (
+        <Modal title="Choose a date" onClose={() => setDialog(null)}>
+          <Calendar value={date} marked={loggedDays} onChange={(next) => {
+            setDate(next);
+            setDialog(null);
+          }} />
+        </Modal>
+      )}
 
       {dialog?.kind === "add" && (
         <Modal title={dialog.food ? dialog.food.name : "Add food"} subtitle={dialog.food ? undefined : friendlyDate(date)} onClose={() => setDialog(null)} wide>

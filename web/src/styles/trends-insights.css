@@ -150,11 +150,6 @@
   gap: var(--space-3);
   padding: 6px 0;
 }
-.day-done {
-  color: var(--accent);
-  vertical-align: -2px;
-  margin-left: 6px;
-}
 .note-card {
   display: flex;
   gap: var(--space-3);

@@ -1,38 +1,41 @@
 /* ---------- diary ---------- */
-.date-nav {
+.date-nav, .date-pick {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+}
+.date-nav h1 {
+  margin-right: 8px;
+  font-size: clamp(1.5rem, 2.25vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-weight: 600;
 }
 .date-pick {
-  position: relative;
-  padding: 0 var(--space-2);
-  cursor: pointer;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  text-align: left;
 }
-.date-pick input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-  height: 100% !important;
+.date-pick span + time {
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--text-secondary);
 }
+.date-pick svg { color: var(--text-secondary); }
+.date-pick:hover, .date-pick:hover time { color: var(--accent); }
 .diary-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--rail-width);
-  gap: var(--space-5);
   align-items: start;
 }
 .diary-main,
 .diary-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   min-width: 0;
-}
-.diary-rail {
-  position: sticky;
-  top: var(--space-6);
 }
 .log-head,
 .log-row,
@@ -108,13 +111,6 @@
 }
 .log-name small:empty {
   display: none;
-}
-.log-icon {
-  flex: none;
-  color: var(--energy);
-}
-.log-icon.bio {
-  color: var(--alcohol);
 }
 .log-amount {
   font-size: var(--text-sm);

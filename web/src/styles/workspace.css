@@ -66,7 +66,7 @@
   padding-inline: clamp(10px, 1.3vw, 20px);
   font-size: .875rem;
 }
-.page .card-button:focus-visible, .nav a:focus-visible, .date-pick:focus-within {
+.page .card-button:focus-visible, .nav a:focus-visible, .date-pick:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -87,34 +87,62 @@
 .sync-err { color: var(--danger); }
 
 /* Diary */
-.diary-layout { grid-template-columns: minmax(0, 1fr); }
-.diary-layout, .diary-main { gap: var(--section-gap); }
+/* The calendar stays in view while the log scrolls. */
+.diary-page { max-width: 1320px; }
+.diary-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(264px, 21vw, 304px);
+  gap: clamp(32px, 4vw, 64px);
+}
+.diary-main {
+  container: diary / inline-size;
+  gap: 32px;
+}
 .diary-rail {
-  position: static;
-  display: grid;
-  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-  gap: var(--column-gap);
-  padding-top: 32px;
-  border-top: 1px solid var(--border);
-}
-.daily-summary { gap: var(--column-gap); }
-.energy-summary {
   display: flex;
-  align-items: center;
-  gap: clamp(24px, 3vw, 48px);
-  padding-block: 12px;
+  position: sticky;
+  top: 32px;
+  gap: 32px;
 }
+.diary-calendar .cal-head { min-height: 40px; }
+.diary-calendar .cal-title { font-size: 1.0625rem; }
+.diary-calendar .cal-day { border-radius: 10px; }
+.diary-rail > .card + .card { border-top: 1px solid var(--border); padding-top: 24px; }
+.diary-head { margin: 0; gap: 12px; }
+.diary-head .head-actions { align-items: center; gap: 4px; }
+.diary-head [data-slot="button"] {
+  min-height: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: .875rem;
+  box-shadow: none;
+}
+.diary-head button[aria-label]:not([aria-pressed]) { width: 40px; }
+.diary-head .add-food { padding-inline: 16px; margin-left: 8px; }
+.diary-head button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.daily-summary { gap: 32px; }
+.energy-summary { display: flex; align-items: center; gap: 28px; }
+.daily-summary .ring svg { width: 100%; height: 100%; }
 .daily-summary .ring-seg { stroke-linecap: butt; }
-.daily-summary .ring-center b { font-size: min(1.5rem, 28px); font-weight: 600; }
-.daily-summary .ring-target { font-size: min(var(--text-sm), 16px); }
+.daily-summary .ring-center b { font-size: min(2rem, 36px); font-weight: 600; }
+.daily-summary .ring-target { font-size: min(.9375rem, 18px); margin-top: 6px; }
 .daily-summary .ring-center .warn-text { color: var(--warning); }
+.energy-total { color: var(--text-secondary); font-size: .9375rem; }
 .energy-total strong {
-  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  font-size: clamp(1.875rem, 2.5vw, 2.25rem);
   font-weight: 500;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
+  color: var(--text);
 }
-.energy-total { color: var(--text-secondary); }
-.energy-total strong { color: var(--text); }
+.diary-weight {
+  display: flex;
+  margin: 4px 0 0 -8px;
+  padding: 4px 8px;
+  font-size: .875rem;
+  text-align: left;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+}
 .today-macros { flex: 1; max-width: 50%; margin-left: auto; }
 .macro-tiles { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 .macro-tile {
@@ -131,24 +159,24 @@
 .macro-tile-label { color: var(--text); }
 .macro-tile-value { grid-column: 3; text-align: right; min-width: 7.25rem; }
 .macro-tile .track { grid-area: 1 / 2; height: 5px; }
-.page .log-card { border-top: 1px solid var(--border); padding-top: 32px; }
+.page .log-card { border-top: 1px solid var(--border); padding-top: 24px; }
+.log-card > header { margin-bottom: 8px; }
 .log-head {
   font-size: .875rem;
   font-weight: 400;
   text-transform: none;
   letter-spacing: normal;
-  height: 48px;
+  height: 40px;
 }
-.log-row { min-height: 60px; }
+.log-row { min-height: 48px; }
 .log-name > span { font-weight: 400; }
 .log-row .log-title { white-space: normal; overflow-wrap: anywhere; }
-.log-row .log-icon.bio { color: var(--text-secondary); }
 .log-foot { min-height: 48px; height: auto; }
 .log-foot > span:first-child { padding-left: 0; }
-@media (min-width: 821px) {
+@container diary (min-width: 44rem) {
   .log-head, .log-row, .log-foot {
-    grid-template-columns: minmax(0, 3fr) minmax(104px, 1.25fr) repeat(3, minmax(6rem, 1fr)) minmax(4rem, .8fr) 32px;
-    padding-inline: 18px 0;
+    grid-template-columns: minmax(0, 3fr) minmax(100px, 1.25fr) repeat(3, minmax(5rem, .85fr)) minmax(3.25rem, .6fr) 32px;
+    padding-inline: 0;
   }
 }
 
@@ -203,8 +231,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
-  .daily-summary { gap: 28px; }
-  .energy-summary { gap: 22px; }
   .macro-tile { column-gap: 8px; }
 }
 @media (max-width: 860px) {
@@ -215,20 +241,44 @@
   .page, .page-narrow { gap: 28px; }
   .page-head { gap: 12px; }
 }
-@media (max-width: 820px), (min-width: 861px) and (max-width: 1036px) {
-  .daily-summary { flex-direction: column; align-items: stretch; }
+@media (min-width: 1024px) and (max-height: 640px) {
+  .diary-rail { top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .diary-rail > .card { flex-shrink: 0; }
+}
+@media (max-width: 1023px) {
+  .diary-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diary-rail { position: static; }
+  .diary-calendar { display: none; }
+}
+@container diary (width < 46rem) {
+  .daily-summary { flex-direction: column; align-items: stretch; gap: 20px; }
   .energy-summary { align-self: center; }
   .today-macros { margin: 0; max-width: none; }
-  .diary-rail { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .diary-rail > :first-child { width: min(100%, 360px); justify-self: center; }
+  .diary-head .btn-label { display: none; }
+  .diary-main .head-actions { margin-left: auto; }
+  .diary-head button[aria-pressed] { width: 40px; padding: 0; }
+}
+@container diary (width < 44rem) {
   .log-head, .log-row, .log-foot { grid-template-columns: minmax(0, 1fr) auto 32px; }
   .log-card .hide-sm { display: none; }
+  .log-row .row-action { opacity: .75; }
   .log-card .show-sm { display: inline; }
+}
+@container diary (width < 30rem) {
+  .date-nav { width: 100%; }
+  .date-nav h1 { flex: 1; margin-right: 0; }
+  .diary-head .btn-label { display: inline; }
+  .diary-head button[aria-pressed] { width: auto; padding-inline: 8px; margin-right: auto; }
+  .diary-head .head-actions { width: 100%; }
+  .energy-summary { gap: 16px; }
+  .diary-main .head-actions { margin-left: 0; }
+  .energy-summary .ring { max-width: 136px; max-height: 136px; }
+  .daily-summary .ring-center b { font-size: 1.625rem; }
 }
 @media (max-width: 640px) {
   .page-title { font-size: 1.75rem; }
   .page-sub { font-size: .875rem; }
-  .page .log-card, .diary-rail, .trends-overview + .trends-grid { padding-top: 24px; }
+  .page .log-card, .trends-overview + .trends-grid { padding-top: 24px; }
   .macro-tile { grid-template-columns: auto minmax(16px, 1fr) auto; }
   .macro-tile-value { min-width: 6.8rem; }
   .macro-tile-label { min-width: 3.7rem; }
