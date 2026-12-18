@@ -54,7 +54,10 @@ npm run foods          # export ../app/src/main/assets/foods.db to public/foods.
 npm run dev            # http://localhost:5173, proxies /api to http://localhost:8080
 ```
 
-Set `NUTRIME_API=https://your-server npm run dev` to use another sync server.
+To use another sync server, put `NUTRIME_API=https://your-server` in
+`web/.env.development.local` and restart Vite. Git ignores this file. A shell
+variable named `NUTRIME_API` takes priority. Login and sync use the selected
+server, so changes to a live account also affect its data on other devices.
 
 `src/lib/burn.ts`, `goal.ts`, `range.ts`, `searchRank.ts`, `insights.ts` and `export.ts` are copies of the
 Kotlin code in `shared/`. When you change one side, change the other. The learned-burn filter has shared
