@@ -39,11 +39,9 @@ export default function Auth() {
 
   return (
     <div className="auth">
-      <div className="auth-glow" aria-hidden />
       <div className="auth-card">
         <Logo size={44} />
-        <h1 className="auth-title">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-        <p className="auth-sub">Calories, macros and 40+ micronutrients, in sync with the NutriMe Android app.</p>
+        <h1 className="auth-title">{mode === "login" ? "Sign in to NutriMe" : "Create your account"}</h1>
         <form className="form" onSubmit={submit}>
           <label className="field">
             <span>Email</span>
@@ -92,10 +90,7 @@ export default function Auth() {
             </button>
           </p>
         )}
-        <p className={`server-status ${server === null ? "danger" : ""}`}>
-          <i className={`status-dot ${server ? "ok" : server === null ? "err" : ""}`} />
-          {server === undefined ? "Connecting…" : server ? "Server online" : "Server unreachable"}
-        </p>
+        {server === null && <p className="server-status danger" role="alert">Cannot connect to NutriMe. Check your connection and try again.</p>}
       </div>
     </div>
   );

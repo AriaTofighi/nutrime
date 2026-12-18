@@ -2,8 +2,8 @@ import { ChevronRight, Plus, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { TrendChart, useWidth } from "../../components/charts";
 import { WeightDialog } from "../../components/WeightDialog";
-import { Card, Empty, Hero, MacroTiles, MiniBars, Modal, ScoreBar, type Tone } from "../../components/ui";
-import { missing, type BurnEstimate } from "../../lib/burn";
+import { Card, Empty, Hero, MacroTiles, MiniBars, Modal, ScoreBar } from "../../components/ui";
+import { learningMessage, type BurnEstimate } from "../../lib/burn";
 import { projectedDate, reached } from "../../lib/goal";
 import { WEEKDAYS, patterns } from "../../lib/insights";
 import { N, type NutrientMap } from "../../lib/nutrients";
@@ -51,7 +51,7 @@ function CalorieChart({ days, target }: { days: { date: string; n: NutrientMap }
             {MACROS.map(([id, , color, label]) => (
               <span key={id} className="legend-item"><i className="dot" style={{ background: color }} />{label}</span>
             ))}
-            <span className="legend-item"><i className="legend-dash" />Target</span>
+            <span className="legend-item"><i className="legend-dash" />Goal {Math.round(target).toLocaleString()} kcal</span>
           </>
         )}
       </div>
@@ -96,14 +96,13 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
   const [weightDialog, setWeightDialog] = useState(false);
   const { profile, avg, counted, tgt } = p;
   const est = burnEstimate(profile);
+  const dates = rangeName({ kind: "custom", from: p.from, to: p.to });
   const kcalTarget = p.calorieTarget;
   const avgKcal = avg[N.ENERGY] ?? 0;
   const diff = Math.round(avgKcal - kcalTarget);
-  const [status]: [string, Tone] =
-    counted.length === 0 ? ["Nothing logged yet", "neutral"]
-      : Math.abs(diff) <= kcalTarget * 0.05 ? ["On target", "good"]
-        : diff < 0 ? [`${(-diff).toLocaleString()} under target`, "neutral"]
-          : [`${diff.toLocaleString()} over target`, diff > kcalTarget * 0.15 ? "warn" : "neutral"];
+  const status = !counted.length ? "Nothing logged yet"
+    : diff === 0 ? "At goal"
+    : Math.abs(diff).toLocaleString() + (diff < 0 ? " kcal below goal" : " kcal above goal");
 
   const bs = useMemo(() => buckets(p.from, p.to), [p.from, p.to]);
   const size = bs[0]?.size ?? "DAY";
@@ -117,8 +116,8 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
   const selT = sel != null ? (barTargets?.[sel] ?? kcalTarget) : kcalTarget;
   const isToday = selB?.size === "DAY" && selB.from === isoDate();
   const selLine = selV == null ? "Not logged"
-    : isToday && selV < selT ? `${Math.round(selT - selV).toLocaleString()} left`
-      : Math.abs(selV - selT) <= selT * 0.05 ? "On target"
+    : isToday && Math.round(selT - selV) > 0 ? `${Math.round(selT - selV).toLocaleString()} left`
+      : Math.round(Math.abs(selV - selT)) === 0 ? "At goal"
         : `${Math.round(Math.abs(selV - selT)).toLocaleString()} ${selV > selT ? "over" : "under"} target`;
 
   const unit = unitOf(profile);
@@ -131,7 +130,6 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
   const balance = avgKcal - burn;
   const perWeek = (balance * 7) / 7700;
   const partial = counted.filter((d) => (p.totals.get(d)?.[N.ENERGY] ?? 0) < calorieTargetOn(profile, d) * 0.5);
-  const weightFirst = Math.abs(profile.goalKgPerWeek) > 0.001 && inPeriod.length > 0;
   const pr = avg[N.PROTEIN] ?? 0, cb = avg[N.CARBS] ?? 0, ft = avg[N.FAT] ?? 0;
   const macroKcal = Math.max(1, pr * 4 + cb * 4 + ft * 9);
   const goalPct = macroGrams(profile);
@@ -140,7 +138,7 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
   const weightCard = (
     <Card
       title={<button className="card-button" onClick={() => setView({ kind: "weight" })}>Weight <ChevronRight size={14} /></button>}
-      action={<Button variant="outline" size="sm" onClick={() => setWeightDialog(true)}><Plus size={15} /> Log</Button>}
+      action={<Button variant="outline" size="sm" onClick={() => setWeightDialog(true)}><Plus size={15} /> Log weight</Button>}
     >
       {!est || weights.length === 0 ? (
         <Empty icon={<Scale size={22} />} title="No weigh-ins yet">Log your weight to see your trend.</Empty>
@@ -166,36 +164,41 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
   return (
     <div className="page page-trends">
       <header className="page-head">
-        <h1 className="page-title">Trends</h1>
+        <div>
+          <h1 className="page-title">Trends</h1>
+          <p className="page-sub">{dates}</p>
+        </div>
         <RangeControl range={range} onChange={(r) => { setRange(r); setSelected(null); }} />
       </header>
-      {!(range.kind === "last" && [7, 30, 90].includes(range.days)) && <p className="range-label">{rangeName(range)}</p>}
-
-      <Card>
-        <button className="card-button" onClick={() => counted.length && setSheet("balance")} aria-label="Explain the average">
-          <Hero
-            label={selB ? (isToday ? "Today" : rangeLabelFor(selB)) : "Average"}
-            value={selB ? (selV == null ? "—" : Math.round(selV).toLocaleString()) : counted.length ? Math.round(avgKcal).toLocaleString() : "—"}
-            unit="kcal" status={selB ? selLine : status}
+      <div className="trends-overview">
+        <Card className="intake">
+          <button className="card-button" disabled={!counted.length} onClick={() => setSheet("balance")} aria-label="Explain the average">
+            <Hero
+              label={selB ? (isToday ? "Today" : rangeLabelFor(selB)) : "Daily average"}
+              value={selB ? (selV == null ? "—" : Math.round(selV).toLocaleString()) : counted.length ? Math.round(avgKcal).toLocaleString() : "—"}
+              unit="kcal" status={selB ? selLine : status}
+            />
+          </button>
+          <MiniBars
+            values={values}
+            labels={bs.map((b) => (size === "DAY" ? (p.days.length <= 7 ? parseIso(b.from).toLocaleDateString(undefined, { weekday: "short" }) : shortDate(b.from)) : bucketLabel(b)))}
+            target={kcalTarget} targets={barTargets} selected={sel}
+            onSelect={(i) => {
+              if (i !== sel) return setSelected(i);
+              const b = bs[i];
+              if (b.size === "DAY") openDay(b.from); else setRange(customRange(b.from, b.to)!);
+            }}
           />
-        </button>
-        <MiniBars
-          values={values}
-          labels={bs.map((b) => (size === "DAY" ? (p.days.length <= 7 ? parseIso(b.from).toLocaleDateString(undefined, { weekday: "narrow" }) : shortDate(b.from)) : bucketLabel(b)))}
-          target={kcalTarget} targets={barTargets} selected={sel}
-          onSelect={(i) => {
-            if (i !== sel) return setSelected(i);
-            const b = bs[i];
-            if (b.size === "DAY") openDay(b.from); else setRange(customRange(b.from, b.to)!);
-          }}
-        />
-      </Card>
+        </Card>
+        <div className="trend-summary">
+          <BurnCard profile={profile} est={est} onOpen={() => setView({ kind: "burn" })} />
+          {weightCard}
+        </div>
+      </div>
 
       <div className="trends-grid">
-        {weightFirst && weightCard}
-        <BurnCard profile={profile} est={est} onOpen={() => setView({ kind: "burn" })} />
         <Card title="Macros" action={<span className="card-meta">Daily average</span>}>
-          <button className="card-button" onClick={() => counted.length && setSheet("macros")} aria-label="Show calorie split">
+          <button className="card-button" disabled={!counted.length} onClick={() => setSheet("macros")} aria-label="Show calorie split">
             <MacroTiles values={avg} targets={tgt} />
             {hasPrev(p) && counted.length > 0 && (
               <p className="compare">
@@ -222,12 +225,11 @@ export function MainView({ p, range, setRange, setView }: { p: Period; range: Tr
             </>
           )}
         </Card>
-        {!weightFirst && weightCard}
         {counted.length >= 14 && <PatternsCard p={p} />}
       </div>
 
       {sheet === "balance" && (
-        <Modal title={rangeName(range)} subtitle={`Daily average over ${counted.length} day${counted.length === 1 ? "" : "s"}`} onClose={() => setSheet(null)}>
+        <Modal title={dates} subtitle={`Daily average over ${counted.length} day${counted.length === 1 ? "" : "s"}`} onClose={() => setSheet(null)}>
           <div className="sheet-lines">
             <div className="sheet-line"><span>Eaten</span><span className="num">{Math.round(avgKcal).toLocaleString()} kcal</span></div>
             <button className="sheet-line-linked card-button" onClick={() => { setSheet(null); setView({ kind: "burn" }); }}>
@@ -276,15 +278,15 @@ function BurnCard({ profile, est, onOpen }: { profile: Profile; est: BurnEstimat
     <Card title={<button className="card-button" onClick={onOpen}>Daily burn <ChevronRight size={14} /></button>}>
       <button className="card-button" onClick={onOpen}>
         {!est ? (
-          <p className="hint">Log your weight a few times a week. NutriMe then learns your real daily burn from your food log and weight.</p>
+          <p className="hint">Log your food and weight to estimate your daily burn.</p>
         ) : est.confidence === "LEARNING" ? (
           <>
-            <Hero label="Learning" value={Math.round(tdee(profile)).toLocaleString()} unit="kcal" />
-            <p className="compare">Needs {missing(est).join(", ")}.</p>
+            <Hero label={burnSource(profile).replace(/^./, (c) => c.toUpperCase())} value={Math.round(tdee(profile)).toLocaleString()} unit="kcal" />
+            <p className="compare">{learningMessage(est)}</p>
           </>
         ) : (
           <>
-            <Hero label="Learned from your log" value={est.burnKcal.toLocaleString()} unit={`± ${est.burnSd} kcal`} status={est.confidence === "HIGH" ? "Sure" : "Fairly sure"} tone={est.confidence === "HIGH" ? "good" : "neutral"} />
+            <Hero label="Learned from your log" value={est.burnKcal.toLocaleString()} unit={`± ${est.burnSd} kcal`} status={est.confidence === "HIGH" ? "High confidence" : "Moderate confidence"} tone={est.confidence === "HIGH" ? "good" : "neutral"} />
             <p className="compare">
               {est.knownDays} logged days, {est.weighIns} weigh-ins.{" "}
               {Math.abs(est.burnKcal - est.formulaKcal) < 50 ? "Close to the formula." : `${Math.abs(est.burnKcal - est.formulaKcal).toLocaleString()} kcal ${est.burnKcal > est.formulaKcal ? "more" : "less"} than the formula.`}

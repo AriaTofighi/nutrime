@@ -355,6 +355,7 @@ button.msg-tool:disabled {
 
 @media (max-width: 860px) {
   .sidebar {
+    position: fixed;
     inset: auto 0 0 0;
     width: auto;
     height: auto;
@@ -362,9 +363,7 @@ button.msg-tool:disabled {
     padding: 6px var(--space-2) calc(6px + env(safe-area-inset-bottom));
     border-right: 0;
     border-top: 1px solid var(--border);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    background: var(--bg);
   }
   .sidebar .sidebar-brand,
   .sidebar-foot {
@@ -398,9 +397,7 @@ button.msg-tool:disabled {
     justify-content: space-between;
     height: 48px;
     padding: 0 var(--space-3);
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
   .mobile-bar .sidebar-brand {

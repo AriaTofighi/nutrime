@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TrendChart } from "../../components/charts";
 import { Card, Hero, Segmented } from "../../components/ui";
-import { missing } from "../../lib/burn";
+import { learningMessage } from "../../lib/burn";
 import { tdee, type BurnMode } from "../../lib/profile";
 import { useStore } from "../../lib/store";
 import { burnEstimate, conv as convOf, profileNow, unitOf } from "../../lib/trends";
@@ -33,17 +33,17 @@ export function BurnView({ onBack }: { onBack: () => void }) {
         {!e ? (
           <>
             <Hero label="From your body and activity" value={Math.round(tdee({ ...profile, burnMode: "FORMULA" })).toLocaleString()} unit="kcal" />
-            <p className="hint">Log your weight a few times a week and log your food. After about two weeks NutriMe learns your real daily burn.</p>
+            <p className="hint">Log your weight a few times a week and log your food. An estimate takes at least two weeks.</p>
           </>
         ) : (
           <>
             <Hero
               label={e.confidence === "LEARNING" ? "Learning your daily burn" : "Learned daily burn"}
               value={e.burnKcal.toLocaleString()} unit={`± ${e.burnSd} kcal`}
-              status={e.confidence === "HIGH" ? "Sure" : e.confidence === "MEDIUM" ? "Fairly sure" : "Learning"}
+              status={e.confidence === "HIGH" ? "High confidence" : e.confidence === "MEDIUM" ? "Moderate confidence" : undefined}
               tone={e.confidence === "HIGH" ? "good" : "neutral"}
             />
-            {e.confidence === "LEARNING" && <p className="compare">Needs {missing(e).join(", ")}.</p>}
+            {e.confidence === "LEARNING" && <p className="compare">{learningMessage(e)}</p>}
             {shown.length >= 2 && (
               <TrendChart
                 line={shown.map((d) => ({ date: d.date, v: d.burnKcal }))}
@@ -54,7 +54,7 @@ export function BurnView({ onBack }: { onBack: () => void }) {
               />
             )}
             <div className="sheet-lines">
-              <div className="sheet-line"><span>Formula says</span><span className="num">{e.formulaKcal.toLocaleString()} kcal</span></div>
+              <div className="sheet-line"><span>Formula estimate</span><span className="num">{e.formulaKcal.toLocaleString()} kcal</span></div>
               <div className="sheet-line"><span>Difference</span><span className="num">{e.burnKcal >= e.formulaKcal ? "+" : "−"}{Math.abs(e.burnKcal - e.formulaKcal).toLocaleString()} kcal</span></div>
               <div className="sheet-line"><span>Fully logged days used</span><span className="num">{e.knownDays}</span></div>
               <div className="sheet-line"><span>Weigh-ins used</span><span className="num">{e.weighIns}</span></div>

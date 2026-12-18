@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
 import { Card as ShadCard, CardTitle } from "@/components/shadcn/card";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/shadcn/dialog";
@@ -64,7 +63,7 @@ export function Card({
         <header className="mb-4 flex items-center justify-between gap-3">
           <div>
             {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-            {title && <CardTitle className="text-[0.8125rem] tracking-tight">{title}</CardTitle>}
+            {title && <CardTitle className="text-[1.125rem] tracking-tight">{title}</CardTitle>}
           </div>
           {action}
         </header>
@@ -175,10 +174,12 @@ export function Ring({
   total,
   size = 120,
   stroke = 10,
+  excess = 0,
   children,
 }: {
   segments: RingSegment[];
   total?: number;
+  excess?: number;
   size?: number;
   stroke?: number;
   children?: ReactNode;
@@ -193,6 +194,12 @@ export function Ring({
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
+        {excess > 0 && total != null && total > 0 && (
+          <circle cx={size / 2} cy={size / 2} r={r + stroke + 4}
+            fill="none" stroke="var(--accent)" strokeWidth={stroke / 2} strokeLinecap="round"
+            pathLength={100} strokeDasharray={[Math.min(100, 100 * excess / total), 100].join(" ")}
+            transform={"rotate(-90 " + size / 2 + " " + size / 2 + ")"} />
+        )}
         {segments.map((s, i) => {
           const len = (Math.max(0, s.value) / denom) * c;
           if (len <= 0) return null;
@@ -281,7 +288,7 @@ export function Calendar({ value, onChange, marked }: { value: string; onChange:
     setMonth(isoDate(d).slice(0, 7));
   };
   const label = parseIso(`${month}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  const weekdays = Array.from({ length: 7 }, (_, i) => parseIso(addDays("2023-01-01", i)).toLocaleDateString(undefined, { weekday: "narrow" }));
+  const weekdays = Array.from({ length: 7 }, (_, i) => parseIso(addDays("2023-01-01", i)).toLocaleDateString(undefined, { weekday: "short" }));
   return (
     <div className="cal">
       <div className="cal-head">
@@ -327,16 +334,6 @@ const MACRO_IDS = { protein: N.PROTEIN, carbs: N.CARBS, fat: N.FAT };
 
 export type Tone = "neutral" | "good" | "warn" | "bad";
 
-/** A short plain-language status ("526 under target") in a soft pill. */
-export function StatusPill({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
-  const variant = { neutral: "neutral", good: "default", warn: "warning", bad: "destructive" } as const;
-  return (
-    <Badge variant={variant[tone]} className="status-pill px-2.5 py-1 text-[0.78125rem] font-semibold">
-      {children}
-    </Badge>
-  );
-}
-
 /** The one answer a card gives: a label, a large number with its unit, and an optional status. */
 export function Hero({ label, value, unit, status, tone }: { label: ReactNode; value: ReactNode; unit?: string; status?: ReactNode; tone?: Tone }) {
   return (
@@ -346,12 +343,12 @@ export function Hero({ label, value, unit, status, tone }: { label: ReactNode; v
         {value}
         {unit && <small>{unit}</small>}
       </div>
-      {status != null && <StatusPill tone={tone}>{status}</StatusPill>}
+      {status != null && <span className={cn("hero-status", tone)}>{status}</span>}
     </div>
   );
 }
 
-/** Protein, carbs and fat side by side: grams (against a target when given) and a thin bar. */
+/** Protein, carbs and fat: grams (against a target when given) and a thin bar. */
 export function MacroTiles({ values, targets, show = "consumed" }: { values: NutrientMap; targets?: Record<number, Target>; show?: "consumed" | "remaining" }) {
   const rows: [number, string, string][] = [
     [MACRO_IDS.protein, "Protein", "var(--protein)"],
@@ -366,7 +363,6 @@ export function MacroTiles({ values, targets, show = "consumed" }: { values: Nut
         return (
           <div key={id} className="macro-tile">
             <span className="macro-tile-label">
-              <i className="dot" style={{ background: color }} />
               {label}
             </span>
             {show === "remaining" && t ? (
@@ -428,18 +424,36 @@ export function MiniBars({
 }) {
   const top = Math.max(1, ...values.map((v) => v ?? 0), target ?? 0, ...(targets ?? []).map((t) => t ?? 0), limit ?? 0) * 1.06;
   const n = values.length;
+  const goals = targets?.filter((v): v is number => v != null) ?? [];
+  const low = goals.length ? Math.min(...goals) : target;
+  const high = goals.length ? Math.max(...goals) : target;
+  const format = (v: number) => unit === "kcal" ? Math.round(v).toLocaleString() : fmtNum(v);
   return (
-    <div className="mini-bars">
-      <div className="mini-bars-plot" style={{ gap: n > 40 ? 1 : n > 14 ? 3 : 8 }}>
-        {values.map((v, i) => (
-          <button
-            key={i}
-            className={`mini-bar ${i === selected ? "on" : ""} ${v == null || v <= 0 ? "empty" : ""}`}
-            style={{ height: v == null || v <= 0 ? undefined : `${(v / top) * 100}%` }}
-            onClick={() => onSelect(i)}
-            aria-label={`${labels[i]}: ${v == null ? "not logged" : `${fmtNum(v)} ${unit}`}`}
-          />
-        ))}
+    <div className={cn("mini-bars", n === 7 && "week")}>
+      <div className="bar-key num">
+        {low != null && high != null && (
+          <span>Goal {format(low)}{low !== high && "–" + format(high)} {unit}</span>
+        )}
+        {limit != null && <span className="warn-text">Limit {format(limit)} {unit}</span>}
+      </div>
+      <div className="mini-bars-plot">
+        {values.map((v, i) => {
+          const goal = targets?.[i] ?? target;
+          const value = v == null ? "not logged" : format(v) + " " + unit;
+          const description = labels[i] + ": " + value + (goal != null ? " · Goal " + format(goal) + " " + unit : "");
+          return (
+            <button
+              key={i}
+              className={cn("mini-bar", i === selected && "on", (v == null || v <= 0) && "empty")}
+              onClick={() => onSelect(i)}
+              aria-pressed={selected === i}
+              title={description}
+              aria-label={description}
+            >
+              <span style={{ height: v == null || v <= 0 ? 3 : (v / top) * 100 + "%" }} />
+            </button>
+          );
+        })}
         {targets && targets.length === n
           ? targets.map((t, i) =>
               t == null ? null : <div key={`t${i}`} className="mini-bars-target" style={{ bottom: `${(t / top) * 100}%`, left: `${(i / n) * 100}%`, right: `${100 - ((i + 1) / n) * 100}%` }} />,

@@ -1,5 +1,5 @@
 /* ---------- admin: invitations ---------- */
-.invitation-history { margin-top: var(--space-6); }
+.invitation-history { margin-top: var(--space-2); }
 .invitation-list { list-style: none; padding: 0; }
 .invitation-list li {
   display: flex;
@@ -16,7 +16,7 @@
 .trace-layout {
   display: grid;
   grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--section-gap);
   align-items: start;
 }
 @media (max-width: 800px) {
@@ -47,20 +47,18 @@
   gap: var(--space-2);
 }
 .trace-step {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
+  padding-block: var(--space-3);
 }
-.trace-step.user {
-  border-color: var(--accent);
+.trace-step + .trace-step {
+  border-top: 1px solid var(--border);
+}
+.trace-step.user .trace-step-head {
+  color: var(--accent);
 }
 .trace-step-head {
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .trace-step pre {
   margin: var(--space-1) 0 0;

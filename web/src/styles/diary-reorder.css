@@ -56,15 +56,6 @@
 }
 /* The row menu may extend past the log card. */
 
-/* The log card does not clip its content (drag handles), so its head and foot follow the card's corners. */
-.log-card .log-head {
-  border-radius: calc(var(--radius-2xl) - 1px) calc(var(--radius-2xl) - 1px) 0 0;
-}
-.log-card > :last-child {
-  border-bottom-left-radius: calc(var(--radius-2xl) - 1px);
-  border-bottom-right-radius: calc(var(--radius-2xl) - 1px);
-}
-
 /* Diary header on phones: the date on one row, the actions on the next row. */
 .date-pick .page-sub {
   white-space: nowrap;

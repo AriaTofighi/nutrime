@@ -156,7 +156,6 @@ export default function Profile({ admin = false }: { admin?: boolean }) {
       <header className="page-head">
         <div>
           <h1 className="page-title">Profile</h1>
-          <p className="page-sub">Your plan and settings</p>
         </div>
       </header>
 

@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Bot, ChartLine, CircleUserRound, Cloud, CloudOff, Database as DatabaseIcon, LoaderCircle, Monitor, Moon, Salad, Sun, UserRound } from "lucide-react";
+import { Activity, BookOpen, Bot, ChartLine, CloudOff, Database as DatabaseIcon, LoaderCircle, Monitor, Moon, Salad, Sun, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AssistantIcon } from "./components/icons";
 import { Logo } from "./components/Logo";
@@ -40,17 +40,18 @@ const tabFromHash = (): Tab => {
 
 function SyncStatus() {
   const s = store.status;
-  const Icon = s.running ? LoaderCircle : s.error ? CloudOff : Cloud;
-  const label = s.running ? "Syncing" : s.error ? "Offline" : s.pending ? `${s.pending} to sync` : "Synced";
+  const Icon = s.running ? LoaderCircle : s.error ? CloudOff : null;
+  const label = s.running ? "Syncing" : s.error ? "Sync failed" : s.pending ? `${s.pending} to sync` : "Sync";
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="sm"
-      className={cn("sync self-start border-border text-muted-foreground shadow-none max-[860px]:self-center", s.error ? "sync-err" : (s.running || s.pending) && "sync-busy")}
+      className={cn("sync text-muted-foreground", s.error ? "sync-err" : (s.running || s.pending) && "sync-busy")}
+      disabled={s.running}
       onClick={() => void store.sync()}
       title={s.error ?? `Last synced ${timeAgo(s.lastSync)}. Click to sync now.`}
     >
-      <Icon size={15} className={s.running ? "spin" : ""} />
+      {Icon && <Icon size={15} className={s.running ? "spin" : ""} />}
       <span>{label}</span>
     </Button>
   );
@@ -102,7 +103,7 @@ export default function App() {
   const email = s.account.email;
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <header className="sidebar">
         <div className="sidebar-brand">
           <Logo size={28} />
           <span>NutriMe</span>
@@ -119,12 +120,11 @@ export default function App() {
         <div className="sidebar-foot">
           <SyncStatus />
           <ThemeToggle />
-          <a href="#/profile" className="account-chip" title={email}>
-            <CircleUserRound size={18} strokeWidth={1.75} aria-hidden />
-            <span className="account-email">{email}</span>
+          <a href="#/profile" className="account-chip" title={email} aria-label={"Profile, " + email}>
+            {email.charAt(0).toUpperCase()}
           </a>
         </div>
-      </aside>
+      </header>
 
       <header className="mobile-bar">
         <div className="sidebar-brand">

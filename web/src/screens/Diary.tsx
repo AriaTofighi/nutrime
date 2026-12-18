@@ -126,7 +126,7 @@ export default function Diary() {
 
   const kcalTarget = calorieTargetOn(profile, date);
   const eaten = totals[N.ENERGY] ?? 0;
-  const remaining = kcalTarget - eaten;
+  const remaining = Math.round(kcalTarget) - Math.round(eaten);
   const display = useTheme();
   const showEaten = display.ring === "consumed";
   const p = totals[N.PROTEIN] ?? 0, c = totals[N.CARBS] ?? 0, f = totals[N.FAT] ?? 0, a = totals[N.ALCOHOL] ?? 0;
@@ -181,7 +181,7 @@ export default function Diary() {
           )}
         </div>
         <div className="head-actions">
-          <Button variant={day?.complete ? "secondary" : "ghost"} onClick={() => setComplete(date, !day?.complete)} title="Mark the day complete when you logged everything. The learned daily burn uses only complete days.">
+          <Button variant={day?.complete ? "secondary" : "ghost"} onClick={() => setComplete(date, !day?.complete)} aria-pressed={!!day?.complete} aria-label="Mark day complete" title="Mark a day complete when you have logged everything, even if you ate less than usual.">
             <CircleCheck />
             <span className="btn-label">{day?.complete ? "Complete" : "Mark complete"}</span>
           </Button>
@@ -221,25 +221,26 @@ export default function Diary() {
           )}
           {/* The day at a glance: calories left, and the three macros against their targets. */}
           <Card className="today-card">
-            <div className="today">
-              <Ring
-                size={128}
-                stroke={10}
-                total={Math.max(kcalTarget, 1)}
-                segments={
-                  // The colored arc always matches the number: what is left (it empties as you eat), or what you ate.
-                  !showEaten
-                    ? [{ value: Math.max(0, remaining), color: COLORS.accent }]
-                    : display.ringSplit && eaten > 0
+            <div className="daily-summary">
+              <div className="energy-summary">
+                <Ring
+                  size={168}
+                  stroke={9}
+                  total={Math.max(kcalTarget, 1)}
+                  excess={Math.max(0, -remaining)}
+                  segments={showEaten && display.ringSplit && p + c + f > 0
                     ? splitSegments(p, c, f, Math.min(eaten, kcalTarget))
-                    : [{ value: Math.min(eaten, kcalTarget), color: remaining < 0 ? "var(--warning)" : COLORS.accent }]
-                }
-              >
-                <b className="num">{fmtKcal(showEaten ? eaten : Math.abs(remaining))}</b>
-                <em className={`ring-target num ${remaining < 0 && !showEaten ? "warn-text" : ""}`}>
-                  {remaining < 0 && !showEaten ? "over" : "of"} {kcalTarget.toLocaleString()}
-                </em>
-              </Ring>
+                    : [{ value: Math.min(eaten, kcalTarget), color: COLORS.accent }]}
+                >
+                  <b className="num">{fmtKcal(showEaten ? eaten : Math.abs(remaining))}</b>
+                  <em className="ring-target">{showEaten ? "kcal eaten" : remaining < 0 ? "kcal over" : "kcal left"}</em>
+                </Ring>
+                <div className="energy-total num">
+                  <strong>{fmtKcal(showEaten ? Math.abs(remaining) : eaten)}</strong>{" "}
+                  {showEaten ? (remaining < 0 ? "kcal over" : "kcal left") : "kcal eaten"}
+                  <div>Daily goal {fmtKcal(kcalTarget)} kcal</div>
+                </div>
+              </div>
               <div className="today-macros">
                 <MacroTiles values={totals} targets={tgt} show={display.macros} />
               </div>
@@ -254,18 +255,24 @@ export default function Diary() {
             </Card>
           )}
 
-          <Card className="log-card overflow-visible" flush>
+          <Card className="log-card overflow-visible" title="Food diary" flush>
             <div className="log-head">
               <span>Food</span>
               <span className="hide-sm">Amount</span>
-              <span className="num hide-sm">Protein</span>
-              <span className="num hide-sm">Carbs</span>
-              <span className="num hide-sm">Fat</span>
+              <span className="num hide-sm">Protein (g)</span>
+              <span className="num hide-sm">Carbs (g)</span>
+              <span className="num hide-sm">Fat (g)</span>
               <span className="num">kcal</span>
               <span />
             </div>
             {weight && (
-              <div className="log-row log-row-bio" onClick={() => setDialog({ kind: "weight", existing: weight })} role="button" tabIndex={0}>
+              <div className="log-row log-row-bio" onClick={() => setDialog({ kind: "weight", existing: weight })} role="button" tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    setDialog({ kind: "weight", existing: weight });
+                  }
+                }}>
                 <span className="log-name">
                   <HeartPulse size={17} className="log-icon bio" aria-hidden />
                   <span>
@@ -302,7 +309,12 @@ export default function Diary() {
                   onClick={() => openEdit(e)}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(k) => k.key === "Enter" && openEdit(e)}
+                  onKeyDown={(event) => {
+                    if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                      event.preventDefault();
+                      openEdit(e);
+                    }
+                  }}
                   draggable
                   onDragStart={(ev) => {
                     ev.dataTransfer.effectAllowed = "move";
@@ -329,7 +341,6 @@ export default function Diary() {
                 >
                   <span className="log-name">
                     <GripVertical size={15} className="log-grip" aria-hidden />
-                    <Apple size={17} className="log-icon" aria-hidden />
                     <span>
                       <span className="log-title" title={e.foodName}>
                         {e.foodName}
@@ -393,7 +404,7 @@ export default function Diary() {
             {entries.length === 0 ? (
               <Empty icon={<Apple size={26} strokeWidth={1.5} />} title="Nothing logged yet">
                 <div className="empty-actions">
-                  <Button size="sm" onClick={() => setDialog({ kind: "add" })}>
+                  <Button variant="outline" size="sm" onClick={() => setDialog({ kind: "add" })}>
                     <Plus size={15} /> Add food
                   </Button>
                   <Button

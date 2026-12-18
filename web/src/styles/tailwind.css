@@ -11,6 +11,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 @import "./index.css" layer(app);
+/* Page composition also spans components with Tailwind utility classes. */
+@import "./workspace.css";
 
 /* NutriMe CSS uses these class names for its own components (the calorie ring). Do not generate the utility. */
 @source not inline("ring");

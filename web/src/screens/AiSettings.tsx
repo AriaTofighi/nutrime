@@ -1,4 +1,4 @@
-import { Bot, Globe, KeyRound, RotateCcw } from "lucide-react";
+import { KeyRound, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
@@ -99,11 +99,11 @@ export default function AiSettings({ token }: { token: string }) {
       <header className="page-head">
         <div>
           <h1 className="page-title">Assistant settings</h1>
-          <p className="page-sub">Changes apply to the next message. You do not need to redeploy.</p>
+          <p className="page-sub">Changes apply to the next message.</p>
         </div>
       </header>
 
-      <div className="flex flex-col gap-4">
+      <div className="settings-sections flex flex-col">
         {!view.apiKeySet && (
           <Card className="border-warning/40 py-4">
             <CardContent className="flex items-start gap-3">
@@ -117,7 +117,7 @@ export default function AiSettings({ token }: { token: string }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Bot className="size-4 text-primary" /> Model</CardTitle>
+            <CardTitle>Model</CardTitle>
             <CardDescription>The Gemini model for the assistant and for web lookups.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -141,7 +141,7 @@ export default function AiSettings({ token }: { token: string }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Globe className="size-4 text-primary" /> Web search</CardTitle>
+            <CardTitle>Web search</CardTitle>
             <CardDescription>
               When a food is not in the database, the assistant can look up published nutrition with Google Search. Each lookup is one extra Gemini request.
             </CardDescription>

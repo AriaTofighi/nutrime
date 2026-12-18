@@ -85,12 +85,18 @@ export function slopePerWeek(values: number[]): number {
   return den === 0 ? 0 : (num / den) * 7;
 }
 
-export function missing(e: BurnEstimate): string[] {
-  const out: string[] = [];
-  if (e.spanDays < MIN_SPAN) out.push(`${MIN_SPAN - e.spanDays} more days`);
-  if (e.weighIns < MIN_WEIGH_INS) out.push(`${MIN_WEIGH_INS - e.weighIns} more weigh-ins`);
-  if (e.knownDays < MIN_KNOWN) out.push(`${MIN_KNOWN - e.knownDays} more fully logged days`);
-  return out;
+/** High uncertainty can be the only remaining condition. */
+export function learningMessage(e: BurnEstimate): string {
+  const needs: string[] = [];
+  function add(count: number, noun: string) {
+    if (count > 0) needs.push(count + " more " + noun + (count === 1 ? "" : "s"));
+  }
+  add(MIN_SPAN - e.spanDays, "day");
+  add(MIN_WEIGH_INS - e.weighIns, "weigh-in");
+  add(MIN_KNOWN - e.knownDays, "fully logged day");
+  if (!needs.length) return "Your log doesn’t give a reliable estimate yet. Keep logging food and weight.";
+  const last = needs.pop();
+  return "Still needed: " + (needs.length ? needs.join(", ") + " and " : "") + last + ".";
 }
 
 export function estimate(profile: Profile, logs: DayLog[], weights: WeighIn[], today: string): BurnEstimate | null {

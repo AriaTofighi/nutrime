@@ -70,7 +70,7 @@ export default function Database({ token }: { token: string }) {
             onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
         </label>
       </div>
-      <p className="page-sub catalog-description">{DESCRIPTIONS[collection]} Searching here uses stored data only.</p>
+      <p className="page-sub catalog-description">{DESCRIPTIONS[collection]}</p>
       <Card flush>
         {loading ? <div className="catalog-message" role="status">Loading foods…</div> : current?.error ? (
           <div className="catalog-message" role="alert">

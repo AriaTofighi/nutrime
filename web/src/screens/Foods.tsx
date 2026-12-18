@@ -52,7 +52,6 @@ export default function Foods() {
       <header className="page-head">
         <div>
           <h1 className="page-title">Foods</h1>
-          <p className="page-sub">Foods you made, recipes, and online foods you've logged</p>
         </div>
         <div className="head-actions">
           <Button variant="outline" onClick={() => setEditor({ kind: "recipe" })}>

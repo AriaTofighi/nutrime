@@ -122,7 +122,7 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
-.today .ring-center b {
+.daily-summary .ring-center b {
   font-size: 1.75rem;
   line-height: 1.05;
 }

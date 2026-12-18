@@ -41,7 +41,7 @@ export default function Traces({ token }: { token: string }) {
       <header className="page-head">
         <div>
           <h1 className="page-title">Assistant traces</h1>
-          <p className="page-sub">Every step of your own assistant chats: what the model called, with which arguments, and what came back.</p>
+          <p className="page-sub">Review tool requests and results from your chats.</p>
         </div>
         <div className="head-actions">
           <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>

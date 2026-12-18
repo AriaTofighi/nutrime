@@ -343,11 +343,6 @@ export default function Assistant() {
   );
 }
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 5 ? "Late snack?" : h < 11 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
 function Chat({ s }: { s: State }) {
   const [text, setText] = useState("");
   const [images, setImages] = useState<(ChatImage & { preview: string })[]>([]);
@@ -458,7 +453,7 @@ function Chat({ s }: { s: State }) {
     >
       {empty ? (
         <div className="chat-start">
-          <h1 className="chat-greeting">{greeting()}</h1>
+          <h1 className="chat-greeting">Assistant</h1>
           {composer}
         </div>
       ) : (

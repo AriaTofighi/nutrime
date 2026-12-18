@@ -23,9 +23,6 @@
   color: var(--text-secondary);
   margin-left: 6px;
 }
-.hero .status-pill {
-  margin-top: var(--space-2);
-}
 .macro-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -77,23 +74,27 @@
   display: flex;
   align-items: flex-end;
 }
+/* Keep each hit area aligned with its label, even on empty days. */
 .mini-bar {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
   flex: 1;
   min-width: 0;
   border: 0;
   padding: 0;
-  cursor: pointer;
-  border-radius: 5px 5px 2px 2px;
-  background: color-mix(in srgb, var(--text-tertiary) 34%, transparent);
+  background: transparent;
+}
+.mini-bar span {
+  width: 80%;
   min-height: 2px;
+  max-width: 52px;
+  border-radius: 5px 5px 2px 2px;
+  background: color-mix(in srgb, var(--accent) 43%, var(--gray-500));
 }
-.mini-bar.on {
-  background: var(--accent);
-}
-.mini-bar.empty {
-  height: 3px;
-  background: var(--track);
-}
+.mini-bar.empty span { background: var(--track); }
+.mini-bar:is(.on, :hover, :focus-visible) span { background: var(--accent); }
 .mini-bar:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -206,7 +207,7 @@
   flex: none;
 }
 .warn-text { color: var(--warning); }
-.today {
+.daily-summary {
   display: flex;
   align-items: center;
   gap: var(--space-6);
@@ -219,11 +220,11 @@
   margin-top: var(--space-3);
 }
 @media (max-width: 560px) {
-  .today {
+  .daily-summary {
     flex-direction: column;
     align-items: stretch;
   }
-  .today > :first-child {
+  .daily-summary > :first-child {
     align-self: center;
   }
 }
