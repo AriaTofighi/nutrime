@@ -174,12 +174,10 @@ export function Ring({
   total,
   size = 120,
   stroke = 10,
-  excess = 0,
   children,
 }: {
   segments: RingSegment[];
   total?: number;
-  excess?: number;
   size?: number;
   stroke?: number;
   children?: ReactNode;
@@ -194,12 +192,6 @@ export function Ring({
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
-        {excess > 0 && total != null && total > 0 && (
-          <circle cx={size / 2} cy={size / 2} r={r + stroke + 4}
-            fill="none" stroke="var(--accent)" strokeWidth={stroke / 2} strokeLinecap="round"
-            pathLength={100} strokeDasharray={[Math.min(100, 100 * excess / total), 100].join(" ")}
-            transform={"rotate(-90 " + size / 2 + " " + size / 2 + ")"} />
-        )}
         {segments.map((s, i) => {
           const len = (Math.max(0, s.value) / denom) * c;
           if (len <= 0) return null;

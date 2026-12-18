@@ -103,7 +103,7 @@ export default function App() {
   const email = s.account.email;
   return (
     <div className="shell">
-      <header className="sidebar">
+      <aside className="sidebar">
         <div className="sidebar-brand">
           <Logo size={28} />
           <span>NutriMe</span>
@@ -124,7 +124,7 @@ export default function App() {
             {email.charAt(0).toUpperCase()}
           </a>
         </div>
-      </header>
+      </aside>
 
       <header className="mobile-bar">
         <div className="sidebar-brand">

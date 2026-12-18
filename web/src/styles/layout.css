@@ -8,23 +8,23 @@
   min-height: 100vh;
 }
 .sidebar {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0 auto 0 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  max-width: calc(var(--content-max) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 20px var(--gutter);
+  flex-direction: column;
+  gap: var(--space-6);
+  width: var(--sidebar-width);
+  padding: var(--space-8) var(--space-4) var(--space-5);
+  overflow-y: auto;
   background: var(--bg);
+  border-right: 1px solid var(--border);
   z-index: 20;
 }
 .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0;
+  padding: 0 10px;
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);
@@ -35,7 +35,8 @@
 }
 .nav {
   display: flex;
-  gap: clamp(0px, 1.25vw, 24px);
+  flex-direction: column;
+  gap: var(--space-1);
 }
 .nav a {
   display: flex;
@@ -61,24 +62,17 @@
   font-weight: var(--weight-semibold);
 }
 @media (min-width: 861px) {
-  .nav a svg { display: none; }
-  .nav a { position: relative; font-size: var(--text-base); }
-  .nav a.on::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    inset-inline: 0;
-    margin: auto;
-    width: 24px;
-    height: 2px;
-    background: var(--accent);
+  .nav a { min-height: 44px; font-size: var(--text-base); }
+  .nav a.on { background: var(--surface-active); }
+  .nav a.on svg { color: var(--accent); }
+  .sidebar-foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
   }
-}
-.sidebar-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-1);
+  .sidebar-foot .sync { grid-column: 1 / -1; justify-self: start; }
 }
 .sync svg {
   color: var(--success);
@@ -98,8 +92,8 @@
   border: 1px solid var(--border);
 }
 .theme-toggle button {
-  flex: none;
-  width: 30px;
+  flex: 1;
+  min-width: 30px;
   height: 30px;
   display: grid;
   place-items: center;
@@ -129,6 +123,7 @@
   display: none;
 }
 .main {
+  margin-left: var(--sidebar-width);
   padding: var(--space-10) var(--gutter) var(--space-12);
 }
 

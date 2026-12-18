@@ -126,10 +126,17 @@ export default function Diary() {
 
   const kcalTarget = calorieTargetOn(profile, date);
   const eaten = totals[N.ENERGY] ?? 0;
-  const remaining = Math.round(kcalTarget) - Math.round(eaten);
+  const remaining = kcalTarget - eaten;
+  const over = remaining < 0;
   const display = useTheme();
   const showEaten = display.ring === "consumed";
   const p = totals[N.PROTEIN] ?? 0, c = totals[N.CARBS] ?? 0, f = totals[N.FAT] ?? 0, a = totals[N.ALCOHOL] ?? 0;
+  const filled = Math.min(eaten, kcalTarget);
+  const segments = !showEaten
+    ? [{ value: Math.max(0, remaining), color: COLORS.accent }]
+    : display.ringSplit && eaten > 0
+      ? splitSegments(p, c, f, filled)
+      : [{ value: filled, color: over ? "var(--warning)" : COLORS.accent }];
   const macroKcal = p * 4 + c * 4 + f * 9 + a * 7;
   const unit = profile.imperial ? "lb" : "kg";
   const [allNutrients, setAllNutrients] = useState(false);
@@ -223,22 +230,16 @@ export default function Diary() {
           <Card className="today-card">
             <div className="daily-summary">
               <div className="energy-summary">
-                <Ring
-                  size={168}
-                  stroke={9}
-                  total={Math.max(kcalTarget, 1)}
-                  excess={Math.max(0, -remaining)}
-                  segments={showEaten && display.ringSplit && p + c + f > 0
-                    ? splitSegments(p, c, f, Math.min(eaten, kcalTarget))
-                    : [{ value: Math.min(eaten, kcalTarget), color: COLORS.accent }]}
-                >
+                <Ring size={124} stroke={9} total={Math.max(kcalTarget, 1)} segments={segments}>
                   <b className="num">{fmtKcal(showEaten ? eaten : Math.abs(remaining))}</b>
-                  <em className="ring-target">{showEaten ? "kcal eaten" : remaining < 0 ? "kcal over" : "kcal left"}</em>
+                  <span className="sr-only">{showEaten ? "kilocalories eaten" : over ? "kilocalories" : "kilocalories left"}</span>
+                  <em className={over && !showEaten ? "ring-target warn-text" : "ring-target"}>
+                    {over && !showEaten ? "over" : "of"} {fmtKcal(kcalTarget)}
+                  </em>
                 </Ring>
                 <div className="energy-total num">
                   <strong>{fmtKcal(showEaten ? Math.abs(remaining) : eaten)}</strong>{" "}
-                  {showEaten ? (remaining < 0 ? "kcal over" : "kcal left") : "kcal eaten"}
-                  <div>Daily goal {fmtKcal(kcalTarget)} kcal</div>
+                  {showEaten ? (over ? "kcal over" : "kcal left") : "kcal eaten"}
                 </div>
               </div>
               <div className="today-macros">

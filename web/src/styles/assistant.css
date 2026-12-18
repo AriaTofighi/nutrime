@@ -355,7 +355,7 @@ button.msg-tool:disabled {
 
 @media (max-width: 860px) {
   .sidebar {
-    position: fixed;
+    overflow: visible;
     inset: auto 0 0 0;
     width: auto;
     height: auto;
